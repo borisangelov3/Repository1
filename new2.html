@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+<meta charset="UTF-8">
+<title>Тест за котарачета</title>
+
+<style>
+  body {
+    margin: 0;
+    font-family: "Segoe UI", sans-serif;
+    background: linear-gradient(135deg, #ffd6e8, #fff);
+    overflow: hidden;
+    text-align: center;
+  }
+
+  h1, h2, p {
+    color: #333;
+  }
+
+  button {
+    padding: 12px 26px;
+    font-size: 18px;
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    background: #ff6fa5;
+    color: white;
+  }
+
+  button:hover {
+    background: #ff4f8b;
+  }
+
+  .screen {
+    display: none;
+    height: 100vh;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+  }
+
+  .active {
+    display: flex;
+  }
+
+  /* ❤️ Hearts */
+  .heart {
+    position: fixed;
+    top: -40px;
+    font-size: 28px;
+    cursor: pointer;
+    animation-name: fall;
+    animation-timing-function: linear;
+  }
+
+  @keyframes fall {
+    to {
+      transform: translateY(100vh) rotate(15deg);
+      opacity: 0;
+    }
+  }
+
+  /* 💓 Pulse */
+  .pulse {
+    display: inline-block;
+    animation: pulse 1.4s infinite;
+  }
+
+  @keyframes pulse {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.15); }
+    100% { transform: scale(1); }
+  }
+</style>
+</head>
+
+<body>
+
+<!-- START -->
+<div id="startScreen" class="screen active">
+  <h1>🐱 Тест за котарачета 🐱</h1>
+  <button onclick="startGame()">Старт</button>
+</div>
+
+<!-- HEART GAME -->
+<div id="gameScreen" class="screen">
+  <h2>Хвани 5 сърчица ❤️</h2>
+</div>
+
+<!-- QUESTIONS -->
+<div id="questionScreen" class="screen">
+  <h2 id="questionText"></h2>
+  <div id="answers"></div>
+</div>
+
+<!-- FINAL -->
+<div id="finalScreen" class="screen">
+  <p id="finalText" style="display:none; font-size:22px;">
+    Благодаря, котараче! 💕<br>
+    Вече официално си моята <span class="pulse">Валентинка</span> 🥰
+  </p>
+</div>
+
+<script>
+/* Screens */
+const startScreen = document.getElementById("startScreen");
+const gameScreen = document.getElementById("gameScreen");
+const questionScreen = document.getElementById("questionScreen");
+const finalScreen = document.getElementById("finalScreen");
+
+/* Heart game */
+let heartsCaught = 0;
+let heartInterval;
+
+/* Questions */
+let index = 0;
+const questions = [
+  { q: "Кое е най-сладкото котараче?", a: ["Ти", "Пак ти"] },
+  { q: "Обичаш ли да се гушкаме?", a: ["ДА", "ДА, МНОГО"] },
+  { q: "Готова ли си за последен въпрос?", a: ["Да!", "Разбира се"] },
+  { q: "Искаш ли да си моята Валентинка?",
+    a: ["ДА ❤️", "С Удоволствие 💕"] }
+];
+
+function startGame() {
+  startScreen.classList.remove("active");
+  gameScreen.classList.add("active");
+  heartInterval = setInterval(createHeart, 700);
+}
+
+function createHeart() {
+  const heart = document.createElement("div");
+  heart.className = "heart";
+  heart.innerText = "❤️";
+  heart.style.left = Math.random() * 100 + "vw";
+  heart.style.animationDuration = Math.random() * 3.5 + 2.3 + "s";
+
+  heart.addEventListener("click", () => {
+    heart.remove();
+    heartsCaught++;
+
+    if (heartsCaught === 5) {
+      showHeartMessage();
+    }
+  });
+
+  document.body.appendChild(heart);
+
+  setTimeout(() => heart.remove(), 6000);
+}
+
+function showHeartMessage() {
+  const msg = document.createElement("div");
+  msg.style.position = "fixed";
+  msg.style.top = "50%";
+  msg.style.left = "50%";
+  msg.style.transform = "translate(-50%, -50%)";
+  msg.style.background = "rgba(255,255,255,0.95)";
+  msg.style.padding = "20px 28px";
+  msg.style.borderRadius = "16px";
+  msg.style.fontSize = "20px";
+  msg.style.zIndex = "9999";
+  msg.innerHTML = "Отлично! 🎉<br>А сега и няколко котарачешки въпроса 🐱";
+
+  document.body.appendChild(msg);
+
+  setTimeout(() => {
+    msg.remove();
+    gameScreen.classList.remove("active");
+    questionScreen.classList.add("active");
+    loadQuestion();
+  }, 2000);
+}
+
+function loadQuestion() {
+  const q = questions[index];
+  document.getElementById("questionText").innerHTML = q.q;
+  const answers = document.getElementById("answers");
+  answers.innerHTML = "";
+
+  q.a.forEach(txt => {
+    const btn = document.createElement("button");
+    btn.innerText = txt;
+    btn.style.margin = "10px";
+    btn.onclick = next;
+    answers.appendChild(btn);
+  });
+}
+
+function next() {
+  index++;
+  if (index < questions.length) {
+    loadQuestion();
+  } else {
+    questionScreen.classList.remove("active");
+    finalScreen.classList.add("active");
+
+    setTimeout(() => {
+      document.getElementById("finalText").style.display = "block";
+    }, 1200);
+  }
+}
+</script>
+
+</body>
+</html>
